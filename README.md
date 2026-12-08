@@ -10,7 +10,7 @@ La aplicación facilita la exploración de los datos mediante filtros y visualiz
 
 ## Dashboard publicado
 
-[**Abrir el dashboard en Streamlit Community Cloud**](https://tarea4-terremotos-2.streamlit.app/)
+[**Abrir el dashboard en Streamlit Community Cloud**](https://tarea4-terremotos.streamlit.app/)
 
 ## Captura del dashboard
 
@@ -113,8 +113,8 @@ Los resultados dependen de los registros disponibles y de los filtros aplicados.
 
 ## Información académica
 
-- **Estudiante:** [ESCRIBE AQUÍ TU NOMBRE COMPLETO]
+- **Estudiante:** José Luis Puerto Caro
 - **Curso:** Programación para el Análisis de Datos
 - **Institución:** Universidad Nacional Abierta y a Distancia (UNAD)
-- **Actividad:** Tarea 4
-- **Fecha:** 8 de diciembre de 2026
+- **Actividad:** Tarea 4 - Comunicación de resultados mediante dashboard interactivo
+- **Fecha:** 9 de diciembre de 2026
