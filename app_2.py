@@ -325,57 +325,68 @@ st.markdown(
     f"""
     ### ¿Qué analicé?
 
-    Analicé el conjunto **Significant Earthquakes 1965–2016**, que reúne
-    registros de eventos sísmicos recopilados por el Servicio Geológico de
-    Estados Unidos (USGS) y distribuidos mediante Kaggle. En esta sección se
-    consideran **{len(filtrado):,} registros**, correspondientes al periodo
-    seleccionado de **{rango_anios[0]} a {rango_anios[1]}**. Se revisan el tipo
-    de evento, el año, la magnitud y la profundidad. Los filtros laterales
-    permiten cambiar los registros incluidos en el análisis.
+Analicé el conjunto de datos **Significant Earthquakes 1965–2016**, que reúne
+registros de eventos sísmicos recopilados por el Servicio Geológico de
+Estados Unidos (USGS) y distribuidos mediante Kaggle. Para esta selección
+se consideran **{len(filtrado):,} registros**, correspondientes al período
+comprendido entre **{rango_anios[0]} y {rango_anios[1]}**. Se examinan variables
+como el tipo de evento, el año, la magnitud y la profundidad. Los filtros
+laterales permiten seleccionar diferentes registros y actualizar los
+resultados del análisis.
 
-    ### ¿Qué encontré?
+### ¿Qué encontré?
 
-    La magnitud promedio de los eventos seleccionados es
-    **{filtrado['Magnitude'].mean():.2f}**, y la mediana es **{mediana_mag:.2f}**.
-    La desviación estándar de la magnitud es **{filtrado['Magnitude'].std():.3f}**,
-    una medida que resume cuánto varían los valores alrededor del promedio.
-    La profundidad promedio es **{filtrado['Depth'].mean():.2f} km**, mientras
-    que la mediana es **{mediana_depth:.2f} km**.
+La magnitud promedio de los eventos seleccionados es
+**{filtrado['Magnitude'].mean():.2f}**, mientras que la mediana es
+**{mediana_mag:.2f}**. La desviación estándar de la magnitud es
+**{filtrado['Magnitude'].std():.3f}**, una medida que permite conocer cuánto
+varían los valores alrededor del promedio. Por su parte, la profundidad
+promedio es de **{filtrado['Depth'].mean():.2f} km** y la mediana es de
+**{mediana_depth:.2f} km**.
 
-    El tipo de evento más frecuente es **{tipo_principal}**, con
-    **{cantidad_tipo_principal:,} registros ({porcentaje_tipo:.2f}%)**. El año
-    con más registros dentro de la selección es **{anio_con_mas}**, con
-    **{cantidad_anio:,} eventos**. La relación lineal entre profundidad y
-    magnitud, medida mediante la correlación de Pearson, es
-    **{texto_correlacion}**. El histograma permite observar la distribución de
-    las magnitudes; el gráfico de dispersión ayuda a explorar la relación entre
-    profundidad y magnitud, y el gráfico anual muestra los registros a través
-    del tiempo.
+El tipo de evento más frecuente es **{tipo_principal_texto}**, con
+**{cantidad_tipo_principal:,} registros ({porcentaje_tipo:.2f} %)**. El año
+con mayor cantidad de registros dentro de la selección es **{anio_con_mas}**,
+con **{cantidad_anio:,} eventos**.
 
-    ### ¿Qué significa?
+La correlación de Pearson entre profundidad y magnitud es {texto_correlacion}.
+Este resultado se calcula con los registros seleccionados que tienen datos
+disponibles para ambas variables. El histograma permite observar cómo se
+distribuyen las magnitudes; el gráfico de dispersión muestra la relación
+entre profundidad y magnitud, y el gráfico anual permite explorar la
+cantidad de registros a través del tiempo.
 
-    Estos resultados describen los eventos incluidos en el catálogo y los
-    filtros elegidos. Que un año tenga más registros no significa
-    necesariamente que en ese año ocurrieran más terremotos en términos reales:
-    también pueden influir la cobertura de las estaciones de medición y los
-    criterios usados para registrar los eventos. Una correlación indica si dos
-    variables tienden a variar juntas, pero no prueba que una sea la causa de
-    la otra. La comparación estadística de los registros *Reviewed* y
-    *Automatic* presentada arriba permite evaluar diferencias entre sus
-    magnitudes promedio, pero tampoco demuestra una relación de causa y efecto.
+### ¿Qué significa?
 
-    ### ¿Qué recomendaría?
+Estos resultados describen los eventos incluidos en el catálogo y los
+filtros seleccionados. Que un año tenga más registros no significa
+necesariamente que durante ese período haya ocurrido una mayor actividad
+sísmica real. También pueden influir la cobertura de las estaciones de
+medición, los criterios de inclusión y los procedimientos utilizados para
+registrar los eventos.
 
-    Recomiendo consultar conjuntamente los gráficos y las métricas, cambiar
-    los filtros de tipo, periodo, magnitud, profundidad y estado, y comparar
-    cómo varían los resultados. Para comunicar un hallazgo, conviene mencionar
-    siempre el periodo y los filtros utilizados, en lugar de presentar una
-    cifra aislada. Este catálogo puede servir para explorar patrones históricos,
-    pero no debe utilizarse por sí solo para predecir terremotos ni para
-    determinar el riesgo de una comunidad. Una evaluación del riesgo sísmico
-    requiere información adicional sobre ubicación, condiciones geológicas,
-    población expuesta, vulnerabilidad de las construcciones y daños observados.
-    """
+La correlación permite identificar si dos variables tienden a variar
+conjuntamente, pero no demuestra que una sea la causa de la otra. Asimismo,
+la comparación estadística entre los registros *Reviewed* (revisados) y
+*Automatic* (automáticos), presentada anteriormente, permite evaluar si
+existen diferencias entre sus magnitudes promedio, sin demostrar una
+relación de causa y efecto.
+
+### ¿Qué recomendaría?
+
+Recomiendo consultar conjuntamente los gráficos y las métricas, modificar
+los filtros de tipo, período, magnitud, profundidad y estado, y comparar
+cómo cambian los resultados. Al comunicar un hallazgo, es importante
+mencionar el período y los filtros utilizados, en lugar de presentar una
+cifra aislada.
+
+Este catálogo permite explorar patrones históricos de los eventos sísmicos,
+pero no debe utilizarse por sí solo para predecir terremotos ni determinar
+el riesgo de una comunidad. Una evaluación del riesgo sísmico requiere
+información adicional sobre la ubicación, las condiciones geológicas, la
+población expuesta, la vulnerabilidad de las construcciones y los daños
+observados.
+"""
 )
 
 # ---------------------------------------------------------------------
