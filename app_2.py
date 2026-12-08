@@ -157,11 +157,13 @@ if filtrado.empty:
 # ---------------------------------------------------------------------
 st.subheader("📌 Indicadores del conjunto filtrado")
 
-col1, col2, col3, col4 = st.columns(4)
+# La desviación estándar resume cuánto varían las magnitudes alrededor del promedio.
+col1, col2, col3, col4, col5 = st.columns(5)
 col1.metric("Eventos registrados", f"{len(filtrado):,}")
 col2.metric("Magnitud promedio", f"{filtrado['Magnitude'].mean():.2f}")
-col3.metric("Profundidad promedio", f"{filtrado['Depth'].mean():.2f} km")
-col4.metric("Magnitud máxima", f"{filtrado['Magnitude'].max():.2f}")
+col3.metric("Desviación estándar", f"{filtrado['Magnitude'].std():.3f}")
+col4.metric("Profundidad promedio", f"{filtrado['Depth'].mean():.2f} km")
+col5.metric("Magnitud máxima", f"{filtrado['Magnitude'].max():.2f}")
 
 st.caption(
     f"Periodo seleccionado: {rango_anios[0]}–{rango_anios[1]} | "
@@ -300,10 +302,11 @@ else:
     )
 
 # ---------------------------------------------------------------------
-# Narrativa e interpretación para el público general
+# Narrativa e interpretación automática
 # ---------------------------------------------------------------------
 st.subheader("📝 Hallazgos e interpretación para el público general")
 
+# Estos valores se recalculan cada vez que cambian los filtros.
 tipo_principal = filtrado["Type"].value_counts().idxmax()
 cantidad_tipo_principal = int(filtrado["Type"].value_counts().max())
 porcentaje_tipo = cantidad_tipo_principal / len(filtrado) * 100
@@ -311,117 +314,69 @@ anio_con_mas = int(filtrado["Year"].value_counts().idxmax())
 cantidad_anio = int(filtrado["Year"].value_counts().max())
 mediana_mag = filtrado["Magnitude"].median()
 mediana_depth = filtrado["Depth"].median()
+correlacion = filtrado[["Depth", "Magnitude"]].dropna().corr().iloc[0, 1]
 
-# Correlación calculada con los registros que tienen ambas variables disponibles.
-datos_correlacion = filtrado[["Depth", "Magnitude"]].dropna()
-correlacion = datos_correlacion["Depth"].corr(datos_correlacion["Magnitude"])
-
-# Interpretación automática del coeficiente de correlación.
 if pd.isna(correlacion):
-    texto_correlacion = (
-        "no se pudo calcular con los registros seleccionados, porque no hay "
-        "suficientes datos válidos o una de las variables no presenta variación"
-    )
+    texto_correlacion = "no se pudo calcular con los registros seleccionados"
 else:
-    fuerza = abs(correlacion)
-    if fuerza < 0.10:
-        nivel_correlacion = "muy débil"
-    elif fuerza < 0.30:
-        nivel_correlacion = "débil"
-    elif fuerza < 0.50:
-        nivel_correlacion = "moderada"
-    elif fuerza < 0.70:
-        nivel_correlacion = "considerable"
-    else:
-        nivel_correlacion = "fuerte"
+    texto_correlacion = f"{correlacion:.3f}"
 
-    if correlacion > 0:
-        direccion = "positiva"
-    elif correlacion < 0:
-        direccion = "negativa"
-    else:
-        direccion = "nula"
+st.markdown(
+    f"""
+    ### ¿Qué analicé?
 
-    texto_correlacion = (
-        f"**{correlacion:.3f}**, lo que indica una relación lineal "
-        f"{nivel_correlacion} y {direccion} entre estas dos variables"
-    )
+    Analicé el conjunto **Significant Earthquakes 1965–2016**, que reúne
+    registros de eventos sísmicos recopilados por el Servicio Geológico de
+    Estados Unidos (USGS) y distribuidos mediante Kaggle. En esta sección se
+    consideran **{len(filtrado):,} registros**, correspondientes al periodo
+    seleccionado de **{rango_anios[0]} a {rango_anios[1]}**. Se revisan el tipo
+    de evento, el año, la magnitud y la profundidad. Los filtros laterales
+    permiten cambiar los registros incluidos en el análisis.
 
-# Traducción de las categorías originales para facilitar su lectura.
-nombres_tipo = {
-    "Earthquake": "Terremoto (Earthquake)",
-    "Nuclear Explosion": "Explosión nuclear (Nuclear Explosion)",
-    "Explosion": "Explosión (Explosion)",
-    "Rock Burst": "Estallido de roca (Rock Burst)",
-}
-tipo_principal_texto = nombres_tipo.get(tipo_principal, str(tipo_principal))
+    ### ¿Qué encontré?
 
-texto_interpretacion = f"""
-### ¿Qué analicé?
+    La magnitud promedio de los eventos seleccionados es
+    **{filtrado['Magnitude'].mean():.2f}**, y la mediana es **{mediana_mag:.2f}**.
+    La desviación estándar de la magnitud es **{filtrado['Magnitude'].std():.3f}**,
+    una medida que resume cuánto varían los valores alrededor del promedio.
+    La profundidad promedio es **{filtrado['Depth'].mean():.2f} km**, mientras
+    que la mediana es **{mediana_depth:.2f} km**.
 
-Analicé el conjunto de datos **Significant Earthquakes 1965–2016**, que reúne
-registros de eventos sísmicos recopilados por el Servicio Geológico de
-Estados Unidos (USGS) y distribuidos mediante Kaggle. Para esta selección
-se consideran **{len(filtrado):,} registros**, correspondientes al período
-comprendido entre **{rango_anios[0]} y {rango_anios[1]}**. Se examinan variables
-como el tipo de evento, el año, la magnitud y la profundidad. Los filtros
-laterales permiten seleccionar diferentes registros y actualizar los
-resultados del análisis.
+    El tipo de evento más frecuente es **{tipo_principal}**, con
+    **{cantidad_tipo_principal:,} registros ({porcentaje_tipo:.2f}%)**. El año
+    con más registros dentro de la selección es **{anio_con_mas}**, con
+    **{cantidad_anio:,} eventos**. La relación lineal entre profundidad y
+    magnitud, medida mediante la correlación de Pearson, es
+    **{texto_correlacion}**. El histograma permite observar la distribución de
+    las magnitudes; el gráfico de dispersión ayuda a explorar la relación entre
+    profundidad y magnitud, y el gráfico anual muestra los registros a través
+    del tiempo.
 
-### ¿Qué encontré?
+    ### ¿Qué significa?
 
-La magnitud promedio de los eventos seleccionados es
-**{filtrado['Magnitude'].mean():.2f}**, mientras que la mediana es
-**{mediana_mag:.2f}**. La desviación estándar de la magnitud es
-**{filtrado['Magnitude'].std():.3f}**, una medida que permite conocer cuánto
-varían los valores alrededor del promedio. Por su parte, la profundidad
-promedio es de **{filtrado['Depth'].mean():.2f} km** y la mediana es de
-**{mediana_depth:.2f} km**.
+    Estos resultados describen los eventos incluidos en el catálogo y los
+    filtros elegidos. Que un año tenga más registros no significa
+    necesariamente que en ese año ocurrieran más terremotos en términos reales:
+    también pueden influir la cobertura de las estaciones de medición y los
+    criterios usados para registrar los eventos. Una correlación indica si dos
+    variables tienden a variar juntas, pero no prueba que una sea la causa de
+    la otra. La comparación estadística de los registros *Reviewed* y
+    *Automatic* presentada arriba permite evaluar diferencias entre sus
+    magnitudes promedio, pero tampoco demuestra una relación de causa y efecto.
 
-El tipo de evento más frecuente es **{tipo_principal_texto}**, con
-**{cantidad_tipo_principal:,} registros ({porcentaje_tipo:.2f} %)**. El año
-con mayor cantidad de registros dentro de la selección es **{anio_con_mas}**,
-con **{cantidad_anio:,} eventos**.
+    ### ¿Qué recomendaría?
 
-La correlación de Pearson entre profundidad y magnitud es {texto_correlacion}.
-Este resultado se calcula con los registros seleccionados que tienen datos
-disponibles para ambas variables. El histograma permite observar cómo se
-distribuyen las magnitudes; el gráfico de dispersión muestra la relación
-entre profundidad y magnitud, y el gráfico anual permite explorar la
-cantidad de registros a través del tiempo.
-
-### ¿Qué significa?
-
-Estos resultados describen los eventos incluidos en el catálogo y los
-filtros seleccionados. Que un año tenga más registros no significa
-necesariamente que durante ese período haya ocurrido una mayor actividad
-sísmica real. También pueden influir la cobertura de las estaciones de
-medición, los criterios de inclusión y los procedimientos utilizados para
-registrar los eventos.
-
-La correlación permite identificar si dos variables tienden a variar
-conjuntamente, pero no demuestra que una sea la causa de la otra. Asimismo,
-la comparación estadística entre los registros *Reviewed* (revisados) y
-*Automatic* (automáticos), presentada anteriormente, permite evaluar si
-existen diferencias entre sus magnitudes promedio, sin demostrar una
-relación de causa y efecto.
-
-### ¿Qué recomendaría?
-
-Recomiendo consultar conjuntamente los gráficos y las métricas, modificar
-los filtros de tipo, período, magnitud, profundidad y estado, y comparar
-cómo cambian los resultados. Al comunicar un hallazgo, es importante
-mencionar el período y los filtros utilizados, en lugar de presentar una
-cifra aislada.
-
-Este catálogo permite explorar patrones históricos de los eventos sísmicos,
-pero no debe utilizarse por sí solo para predecir terremotos ni determinar
-el riesgo de una comunidad. Una evaluación del riesgo sísmico requiere
-información adicional sobre la ubicación, las condiciones geológicas, la
-población expuesta, la vulnerabilidad de las construcciones y los daños
-observados.
-"""
-st.markdown(texto_interpretacion)
+    Recomiendo consultar conjuntamente los gráficos y las métricas, cambiar
+    los filtros de tipo, periodo, magnitud, profundidad y estado, y comparar
+    cómo varían los resultados. Para comunicar un hallazgo, conviene mencionar
+    siempre el periodo y los filtros utilizados, en lugar de presentar una
+    cifra aislada. Este catálogo puede servir para explorar patrones históricos,
+    pero no debe utilizarse por sí solo para predecir terremotos ni para
+    determinar el riesgo de una comunidad. Una evaluación del riesgo sísmico
+    requiere información adicional sobre ubicación, condiciones geológicas,
+    población expuesta, vulnerabilidad de las construcciones y daños observados.
+    """
+)
 
 # ---------------------------------------------------------------------
 # Tabla y descarga
