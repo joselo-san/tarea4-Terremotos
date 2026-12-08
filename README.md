@@ -41,6 +41,8 @@ tarea4-Terremotos/
 ├── Terremotos_significativos_1965-2016.csv
 ├── requirements.txt
 ├── README.md
+└── capturas/
+    └── dashboard-terremotos.png
 ```
 
 ## Requisitos
@@ -111,8 +113,8 @@ Los resultados dependen de los registros disponibles y de los filtros aplicados.
 
 ## Información académica
 
-- **Estudiante:** José Luis Puerto Caro
+- **Estudiante:** [ESCRIBE AQUÍ TU NOMBRE COMPLETO]
 - **Curso:** Programación para el Análisis de Datos
 - **Institución:** Universidad Nacional Abierta y a Distancia (UNAD)
 - **Actividad:** Tarea 4
-- **Fecha:** 9 de diciembre de 2026
+- **Fecha:** 8 de diciembre de 2026
